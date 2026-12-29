@@ -1,0 +1,64 @@
+BRIEFING NASDAQ
+
+SUL PC
+Apri l'app dall'icona "Briefing Nasdaq" sul desktop. Non c'è nessuna finestra nera:
+quando chiudi l'app, il programma si spegne da solo dopo circa 10 minuti.
+Se l'icona non funziona, Avvia.bat fa partire l'app e mostra eventuali errori.
+Se sposti questa cartella, l'icona va ricreata. Serve Python 3.9 o successivo.
+Con l'app aperta i dati si ricontrollano da soli 30 e 5 minuti prima di NY
+e 2 minuti dopo ogni dato ad alto impatto.
+
+SUL TELEFONO (versione online su GitHub)
+Android: apri l'indirizzo con Chrome, menu, "Installa app".
+iPhone: apri l'indirizzo con Safari, Condividi, "Aggiungi alla schermata Home".
+I dati vengono preparati da GitHub circa ogni 15 minuti dalle 12:00 alle 16:52 italiane
+(13:00-17:52 con l'ora legale), dal lunedì al venerdì, e più di rado nel resto del giorno.
+GitHub può ritardare: guarda sempre l'ora dei dati in alto. Diventa gialla se sono vecchi.
+"Aggiorna" sul telefono rilegge gli ultimi dati pronti, non ne crea di nuovi.
+La media è sempre su 3 mesi e il commento di Claude non c'è: si chiede solo dal PC.
+
+COMMENTO DI CLAUDE
+Parte solo quando premi il pulsante, sul PC. Serve Claude Code collegato al tuo account
+e consuma il tuo utilizzo. Resta visibile per tutta la giornata, con l'ora in cui è stato scritto.
+
+COME SI LEGGE IL MOVIMENTO
+- Giornata: 18:00-17:00 New York (di norma 00:00-23:00 in Italia).
+- Asia 00:00-09:00, Londra 09:00-15:30, New York 15:30-23:00.
+- "Massimo - minimo": range della sessione presa da sola.
+- "Ha allargato il range di": quanto la sessione ha aggiunto al range già fatto.
+- Media: massimo meno minimo di ogni giornata completa nel periodo scelto.
+  Festivi e chiusure anticipate sono esclusi.
+
+EXPECTED MOVE
+Chiusura precedente x VXN / 100 / radice di 252: una deviazione standard giornaliera.
+Usa il VXN noto prima della giornata, quindi la fascia resta ferma fino a sera.
+Il riscontro dice in quante giornate passate il NQ ha chiuso dentro la fascia.
+
+LIVELLI
+Massimi e minimi della giornata precedente, di Asia e di Londra, più l'ultima chiusura.
+"Superato": il prezzo è già andato oltre in una sessione successiva.
+La chiusura è l'ultimo prezzo prima delle 17:00 New York, non il settlement ufficiale.
+
+CLIMA (paura o fiducia)
+Somma di sei segnali: livello del VIX, variazione del VIX, VIX rispetto al VIX a 3 mesi,
+NQ sulla chiusura precedente, semiconduttori (SOXX), obbligazioni rischiose (HYG).
+Da 4 in su Fiducia, 2-3 Moderata fiducia, da -1 a 1 Neutro, -2/-3 Cautela, da -4 in giù Paura.
+Prima delle 15:30 azioni ed ETF USA mostrano ancora la seduta precedente (è indicato).
+
+SEMAFORO
+Rosso: clima di paura, dato USA ad alto impatto in arrivo, VIX da 28 in su, oppure VIX +15%.
+Giallo: clima di cautela, una big tech che si muove del 5% o più, trimestrale di una big tech,
+VIX da 20 in su, VIX +8%, range medio esaurito, festività USA, dato forte già uscito,
+dati mancanti, calendario della settimana prossima non ancora pubblicato.
+Verde: tutto il resto. Le soglie sono in app.py, funzioni climate e build.
+
+FONTI
+Calendario: Forex Factory, solo la settimana in corso.
+Risultati dei dati: titoli di FinancialJuice, solo quando la corrispondenza è sicura.
+Notizie: FinancialJuice e Yahoo Finance (Nvidia e big tech in forte movimento).
+Prezzi, VIX, VXN, trimestrali: Yahoo Finance, con possibile ritardo di 10-15 minuti.
+VIX di riserva: Cboe. Le date delle trimestrali sono spesso stimate (è indicato).
+
+FILE
+L'app mostra solo l'ultimo messaggio. In data\messaggi.json ne resta uno al giorno per 15 giorni:
+serve al confronto con i giorni precedenti e al commento di Claude. Questo file non va online.

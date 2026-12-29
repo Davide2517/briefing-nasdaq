@@ -1,0 +1,52 @@
+name: Briefing Nasdaq
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:            # orari UTC; coprono l'apertura di NY sia con ora solare sia legale
+    - cron: "7 6,9 * * 1-5"
+    - cron: "7,22,37,52 11-15 * * 1-5"
+    - cron: "7 17,19,20,22 * * 1-5"
+    - cron: "37 23 * * 0"
+permissions:
+  contents: write      # salva lo storico nel ramo "dati"
+  pages: write
+  id-token: write
+  actions: write       # tiene attivi gli orari programmati
+concurrency:
+  group: briefing
+  cancel-in-progress: false
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Riprende lo storico
+        run: |
+          if git fetch --depth=1 origin dati; then
+            git archive FETCH_HEAD | tar -x -C data
+          fi
+      - name: Raccoglie i dati e crea la pagina
+        run: python3 app.py --genera sito
+      - name: Salva lo storico
+        run: |
+          cd data
+          rm -rf .git
+          git init -q -b dati
+          git add -A
+          git -c user.name="briefing" -c user.email="briefing@users.noreply.github.com" commit -qm "Storico aggiornato"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dati
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sito
+      - id: pagina
+        uses: actions/deploy-pages@v5
+      - name: Mantiene attivi gli orari
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/briefing.yml/enable"

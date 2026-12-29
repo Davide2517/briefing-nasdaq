@@ -1,0 +1,7 @@
+__pycache__/
+versione_precedente/
+sito/
+*.lnk
+# i messaggi e i commenti restano sul PC; online parte solo l'archivio prezzi
+data/*
+!data/nq30_archivio.json
