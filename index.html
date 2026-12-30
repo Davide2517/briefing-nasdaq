@@ -224,19 +224,20 @@ function tick(){const s=session(),last=S.reports.at(-1),r=S.reports.find(r=>r.id
   return{s,last}}
 async function reload(jump=true){const old=S.reports.at(-1)?.id,j=await(await fetch(ONLINE?'state.json':'/api/state',{cache:'no-store'})).json(),nu=j.reports.at(-1)?.id;const follow=!cur||cur===old||!j.reports.some(r=>r.id===cur);S=j;if(jump||follow)cur=nu;
   if(cur)show();return nu!==old}
-async function run(){
+async function run(tap=false){
   if(running)return;running=true;$('go').disabled=true;$('go').textContent='Controllo…';$('note').textContent='';
-  try{if(!ONLINE)await post('/api/run',{months:+$('months').value});await reload();if(!cur)throw Error('nessun messaggio disponibile')}
+  try{if(!ONLINE)await post('/api/run',{months:+$('months').value});const fresh=await reload();if(!cur)throw Error('nessun messaggio disponibile');
+    if(ONLINE&&tap&&!fresh){const t=S.reports.at(-1).t,day=romeDay(t*1000);$('note').textContent=(navigator.onLine?'Nessun dato più recente. Ultimo aggiornamento: ':'Sei offline: vedi gli ultimi dati scaricati, di ')+`${day===romeDay(Date.now())?'oggi':dm(day)} alle ${hm(t)}.`}}
   catch(e){$('note').textContent=e instanceof TypeError?(ONLINE?'Sei offline: vedi gli ultimi dati scaricati.':'L’app non risponde: riaprila dall’icona sul desktop.'):'Errore: '+e.message;if(!cur)$('view').replaceChildren(el('p',{class:'dim'},'Nessun messaggio da mostrare. Premi Aggiorna per riprovare.'))}
   running=false;$('go').disabled=false;$('go').textContent='Aggiorna'}
 // sul PC ricontrolla da sola 30 e 5 minuti prima di NY e 2 minuti dopo ogni dato forte; online rilegge i dati già pronti
 const tried=new Set();let polled=Date.now();
 function auto(){const{s,last}=tick();if(!last||running)return;const now=Date.now();
-  if(ONLINE){if(!document.hidden&&now-polled>12e4){polled=now;reload(false).catch(()=>{})}return}
+  if(ONLINE){if(!document.hidden&&now-polled>12e4){polled=now;reload(false).then(f=>{if(f)$('note').textContent=''}).catch(()=>{})}return}
   const marks=(s.open?[]:[s.t-18e5,s.t-3e5]).concat(last.events.filter(e=>e.impact==='High').map(e=>e.t*1000+12e4));
   for(const m of marks)if(now>=m&&now-m<18e5&&last.t*1000<m&&!tried.has(m)){tried.add(m);run();break}}
 setInterval(auto,15e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ONLINE)polled=0;auto()}});
-$('go').onclick=run;$('months').onchange=run;
+$('go').onclick=()=>run(true);$('months').onchange=()=>run();
 if(ONLINE){$('monthsLab').hidden=true;$('monthsLab').style.display='none';if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');run()}
 else{setInterval(()=>fetch('/api/ping').catch(()=>{}),3e4);
   reload().catch(()=>{}).then(()=>{if(S.settings)$('months').value=S.settings.months;run()})}
